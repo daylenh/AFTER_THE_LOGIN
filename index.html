@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFTER THE LOGIN</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Computer Power Screen -->
+    <main id="power-screen" class="power-screen">
+
+        <div class="computer-wrapper">
+            <img
+                src="assets/images/computer.png"
+                alt="Old desktop computer"
+                class="computer-image"
+            >
+            <button
+                id="power-button"
+                class="power-button"
+                aria-label="Turn on computer"
+            ></button>
+        </div>
+        <p id="power-instruction">
+            Click the power button to turn on the computer.
+        </p>
+    </main>
+
+    <!-- Computer startup screen -->
+    <main id="startup-screen" class="screen hidden">
+        <div class="boot-content">
+            <!-- Windows-style logo -->
+            <div class="windows-logo">
+                <div class="logo-square red"></div>
+                <div class="logo-square green"></div>
+                <div class="logo-square blue"></div>
+                <div class="logo-square yellow"></div>
+            </div>
+            <h1 class="windows-title">Microsoft Windows</h1>
+            <p class="windows-subtitle">Windows XP</p>
+            <!-- Loading animation -->
+            <div class="loading-container">
+                <div class="loading-track">
+                    <div class="loading-bar"></div>
+                </div>
+            </div>
+            <p class="loading-text" id="loading-text">
+                Starting Windows...
+            </p>
+        </div>
+        <div class="startup-footer">
+            <p>Copyright © 2005</p>
+            <p>AFTER THE LOGIN</p>
+        </div>
+        <!-- Continue button -->
+        <button id="continue-button" class="continue-button">
+            Continue
+        </button>
+    </main>
+
+    <!-- Windows XP Login Screen -->
+    <main id="login-screen" class="login-screen hidden">
+        <div class="login-top">
+            <div class="xp-logo">
+                <span class="xp-red"></span>
+                <span class="xp-green"></span>
+                <span class="xp-blue"></span>
+                <span class="xp-yellow"></span>
+            </div>
+            <span>Microsoft Windows XP</span>
+            <small>Professional</small>
+        </div>
+        <div class="login-middle">
+            <h1>Welcome</h1>
+            <p>To begin, log on to this computer.</p>
+            <div class="login-panel">
+                <div class="user-profile">
+                    <div class="user-picture">👤</div>
+                    <div class="user-login">
+                        <h2>Alex</h2>
+                        <form id="login-form">
+                            <label for="login-password">Enter your password</label>
+                            <div class="password-input">
+                                <input
+                                    type="password"
+                                    id="login-password"
+                                    placeholder="Password"
+                                    autocomplete="off"
+                                >
+                                <button type="submit">➜</button>
+                            </div>
+                            <p id="login-error"></p>
+                        </form>
+                    </div>
+                </div>
+                <div class="password-hint">
+                    <strong>💡 Password Hint</strong>
+                    <p>What year was this computer manufactured?</p>
+                </div>
+                <button id="system-info-button" class="system-info-button">
+                    System Information
+                </button>
+                <div id="system-info" class="system-info hidden">
+                    <h3>System Information</h3>
+                    <p>Computer Owner: Alex</p>
+                    <p>Operating System: Windows XP</p>
+                    <p>Manufactured: 06/19/2005</p>
+                    <p>Last User Activity: 10/14/2005 11:47 PM</p>
+                </div>
+            </div>
+        </div>
+        <div class="login-bottom">
+            <span>Turn off computer</span>
+            <span>Windows XP Professional</span>
+        </div>
+    </main>
+
+    <!-- Windows XP Desktop -->
+    <main id="desktop-screen" class="desktop hidden">
+        <!-- Desktop icons -->
+        <div class="desktop-icons">
+            <div class="desktop-icon" data-app="documents">
+                <div class="icon-image">📁</div>
+                <span>My Documents</span>
+            </div>
+            <div class="desktop-icon" data-app="messenger">
+                <div class="icon-image">💬</div>
+                <span>MSN Messenger</span>
+            </div>
+            <div class="desktop-icon" data-app="internet">
+                <div class="icon-image">🌐</div>
+                <span>Internet Explorer</span>
+            </div>
+            <div class="desktop-icon" data-app="recycle">
+                <div class="icon-image">🗑️</div>
+                <span>Recycle Bin</span>
+            </div>
+        </div>
+        <!-- Application windows will appear here -->
+        <div id="window-container"></div>
+        <!-- Start Menu -->
+        <div id="start-menu" class="start-menu hidden">
+            <div class="start-header">
+                <span class="user-avatar">👤</span>
+                <span>Alex</span>
+            </div>
+            <div class="start-content">
+                <div class="start-left">
+                    <div class="start-item" data-app="documents">
+                        📁 My Documents
+                    </div>
+                    <div class="start-item" data-app="messenger">
+                        💬 MSN Messenger
+                    </div>
+                    <div class="start-item" data-app="internet">
+                        🌐 Internet Explorer
+                    </div>
+                    <div class="start-item" data-app="recycle">
+                        🗑️ Recycle Bin
+                    </div>
+                </div>
+                <div class="start-right">
+                    <p>My Computer</p>
+                    <p>Control Panel</p>
+                    <p>My Pictures</p>
+                    <p>My Music</p>
+                    <p>Help and Support</p>
+                </div>
+            </div>
+            <div class="start-footer">
+                <span>Log Off</span>
+                <span>Turn Off Computer</span>
+            </div>
+        </div>
+        <!-- Taskbar -->
+        <div class="taskbar">
+            <button id="start-button" class="start-button">
+                <span>⊞</span> start
+            </button>
+            <div class="taskbar-divider"></div>
+            <div id="taskbar-apps" class="taskbar-apps"></div>
+            <div class="system-tray">
+                <span>🔊</span>
+                <span>🌐</span>
+                <span id="clock">12:00 AM</span>
+            </div>
+        </div>
+        </main>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,870 @@
+/* Remove default browser spacing */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Main screen */
+body {
+    font-family: Arial, sans-serif;
+    background-color: black;
+    overflow: hidden;
+}
+
+.screen {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+}
+
+/* Startup screen */
+#startup-screen {
+    background: linear-gradient(
+        to bottom,
+        #000000 0%,
+        #080808 50%,
+        #000000 100%
+    );
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Startup content */
+.boot-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Windows logo */
+.windows-logo {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    transform: perspective(100px) rotateY(-10deg);
+    margin-bottom: 15px;
+}
+
+.logo-square {
+    border-radius: 3px;
+}
+
+.red {
+    background-color: #f25022;
+}
+
+.green {
+    background-color: #7fba00;
+}
+
+.blue {
+    background-color: #00a4ef;
+}
+
+.yellow {
+    background-color: #ffb900;
+}
+
+/* Startup title */
+.windows-title {
+    font-size: 30px;
+    font-weight: normal;
+    letter-spacing: 1px;
+}
+
+.windows-subtitle {
+    color: #cccccc;
+    font-size: 18px;
+    margin-top: 5px;
+}
+
+/* Loading bar */
+.loading-container {
+    margin-top: 65px;
+    width: 180px;
+    height: 15px;
+    border: 2px solid #777777;
+    border-radius: 3px;
+    padding: 2px;
+    overflow: hidden;
+}
+
+.loading-track {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.loading-bar {
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        #5bb4ed,
+        #1475b9
+    );
+    border-radius: 2px;
+    animation: loading 1.5s linear infinite;
+}
+
+/* Loading animation */
+@keyframes loading {
+    from {
+        transform: translateX(-110%);
+    }
+    to {
+        transform: translateX(300%);
+    }
+}
+
+/* Loading message */
+.loading-text {
+    margin-top: 15px;
+    color: #aaaaaa;
+    font-size: 12px;
+}
+
+/* Bottom text */
+.startup-footer {
+    position: absolute;
+    bottom: 25px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    justify-content: space-between;
+    color: #777777;
+    font-size: 11px;
+}
+
+/* Continue button */
+.continue-button {
+    position: absolute;
+    bottom: 75px;
+    padding: 10px 30px;
+    border: 1px solid #777777;
+    border-radius: 4px;
+    background-color: #222222;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+}
+
+.continue-button:hover {
+    background-color: #444444;
+}
+
+/* Show button after loading */
+.continue-button.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Hide elements */
+.hidden {
+    display: none !important;
+}
+
+
+/* Windows XP Desktop */
+
+.desktop {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    position: relative;
+    overflow: hidden;
+    /* Temporary Windows XP-inspired wallpaper (could use img) */
+    background:
+        radial-gradient(ellipse at 75% 85%, #9bdc6b 0%, transparent 38%),
+        linear-gradient(to bottom, #1479c9 0%, #55b5ed 55%, #b4e5fa 100%);
+}
+
+/* Green hills */
+.desktop::before {
+    content: "";
+    position: absolute;
+    width: 130%;
+    height: 42%;
+    left: -15%;
+    bottom: 25px;
+    background: linear-gradient(#83c943, #328b25);
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-5deg);
+}
+
+.desktop::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 30%;
+    left: 20%;
+    bottom: 25px;
+    background: linear-gradient(#a1d94e, #438c23);
+    border-radius: 50% 50% 0 0;
+    transform: rotate(8deg);
+}
+
+/* Keep desktop content above the wallpaper */
+.desktop-icons,
+.taskbar,
+.start-menu,
+#window-container {
+    position: absolute;
+    z-index: 2;
+}
+
+/* Desktop Icons */
+.desktop-icons {
+    top: 15px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.desktop-icon {
+    width: 85px;
+    min-height: 75px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: white;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+    text-shadow: 1px 1px 2px black;
+    padding: 5px;
+    border: 1px solid transparent;
+}
+
+.desktop-icon:hover {
+    background: rgba(150, 200, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.desktop-icon:active {
+    background: rgba(100, 160, 230, 0.4);
+}
+
+.icon-image {
+    font-size: 35px;
+    filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.3));
+}
+
+/* Taskbar */
+.taskbar {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(
+        to bottom,
+        #245edb 0%,
+        #2360d7 8%,
+        #1941a5 100%
+    );
+    border-top: 1px solid #6b9aff;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
+}
+
+/* Start button */
+.start-button {
+    height: 40px;
+    width: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    font-style: italic;
+    background: linear-gradient(
+        to bottom,
+        #5cba4a,
+        #258b27
+    );
+    border: none;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 2px 0 4px rgba(0,0,0,0.3);
+    cursor: pointer;
+}
+
+.start-button:hover {
+    background: linear-gradient(#78d35d, #319d31);
+}
+
+.start-button span {
+    font-size: 20px;
+}
+
+/* Divider */
+.taskbar-divider {
+    width: 2px;
+    height: 28px;
+    margin: 0 8px;
+    background: rgba(0,0,0,0.2);
+    border-right: 1px solid rgba(255,255,255,0.3);
+}
+
+/* Open application buttons */
+.taskbar-apps {
+    flex: 1;
+    display: flex;
+    gap: 5px;
+    overflow: hidden;
+}
+
+.taskbar-app-button {
+    min-width: 110px;
+    max-width: 180px;
+    height: 30px;
+    padding: 0 10px;
+    color: white;
+    text-align: left;
+    font-size: 12px;
+    background: linear-gradient(#477ddc, #2453af);
+    border: 1px solid #183e91;
+    border-radius: 3px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.taskbar-app-button:hover,
+.taskbar-app-button.active {
+    background: linear-gradient(#1948a9, #3676d5);
+}
+
+/* System tray */
+.system-tray {
+    height: 100%;
+    min-width: 115px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 10px;
+    color: white;
+    font-size: 12px;
+    background: linear-gradient(#1d9be3, #0963bc);
+    border-left: 1px solid #174ba3;
+}
+
+#clock {
+    font-size: 12px;
+}
+
+/* Start Menu */
+.start-menu {
+    bottom: 40px;
+    left: 0;
+    width: 390px;
+    max-width: 95vw;
+    background: #f2f2f2;
+    border: 2px solid #174ca5;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 3px 0 12px rgba(0,0,0,0.35);
+    overflow: hidden;
+}
+
+/* Start menu header */
+.start-header {
+    height: 55px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 15px;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    background: linear-gradient(#3984df, #1856b9);
+}
+
+.user-avatar {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border-radius: 5px;
+    font-size: 22px;
+}
+
+/* Start menu columns */
+.start-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 230px;
+    background: white;
+}
+
+.start-left,
+.start-right {
+    padding: 12px 8px;
+}
+
+.start-left {
+    border-right: 1px solid #cccccc;
+}
+
+.start-item,
+.start-right p {
+    padding: 10px 7px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.start-item:hover,
+.start-right p:hover {
+    background: #dce9fa;
+}
+
+.start-right p {
+    color: #333333;
+}
+
+/* Start menu footer */
+.start-footer {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    color: white;
+    font-size: 12px;
+    background: linear-gradient(#3984df, #1856b9);
+}
+
+/* Application Windows */
+#window-container {
+    inset: 0;
+    bottom: 40px;
+    pointer-events: none;
+}
+
+.app-window {
+    position: absolute;
+    top: 80px;
+    left: 150px;
+    width: 420px;
+    max-width: calc(100vw - 30px);
+    min-height: 220px;
+    background: #ece9d8;
+    border: 3px solid #1359b7;
+    border-radius: 8px 8px 3px 3px;
+    box-shadow: 4px 5px 12px rgba(0,0,0,0.35);
+    pointer-events: auto;
+    overflow: hidden;
+}
+
+.window-titlebar {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px 0 10px;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    background: linear-gradient(#3985e5, #1454b8);
+    cursor: move;
+}
+
+.window-close {
+    width: 22px;
+    height: 21px;
+    color: white;
+    font-weight: bold;
+    background: linear-gradient(#ed7777, #c50000);
+    border: 1px solid white;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.window-content {
+    padding: 20px;
+    min-height: 175px;
+    color: #222;
+    font-size: 14px;
+}
+
+.window-content h2 {
+    margin-bottom: 12px;
+    font-size: 20px;
+}
+
+.window-content p {
+    line-height: 1.5;
+}
+
+/* Mobile adjustment */
+@media (max-width: 600px) {
+    .desktop-icons {
+        gap: 8px;
+    }
+    .start-menu {
+        width: 350px;
+    }
+    .system-tray {
+        min-width: 95px;
+    }
+    .app-window {
+        left: 10px;
+        top: 50px;
+    }
+}
+
+/* Windows XP Login Screen */
+.login-screen {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    color: white;
+    background: linear-gradient(
+        to bottom,
+        #245edb 0%,
+        #3b83e5 45%,
+        #17469e 100%
+    );
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+/* Top bar */
+.login-top {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 35px;
+    background: linear-gradient(#245edb, #17469e);
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.login-top small {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.xp-logo {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    transform: skewY(-8deg);
+}
+
+.xp-logo span {
+    border-radius: 2px;
+}
+
+.xp-red { background: #f25022; }
+.xp-green { background: #7fba00; }
+.xp-blue { background: #00a4ef; }
+.xp-yellow { background: #ffb900; }
+
+/* Welcome Area */
+.login-middle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+}
+
+.login-middle h1 {
+    font-size: 36px;
+    font-weight: normal;
+    margin-bottom: 8px;
+}
+
+.login-middle > p {
+    font-size: 13px;
+    color: #dceaff;
+    margin-bottom: 30px;
+}
+
+/* Login Panel */
+.login-panel {
+    width: 420px;
+    max-width: 95%;
+    padding: 25px;
+    background: linear-gradient(
+        to bottom,
+        #1e55ad,
+        #16458f
+    );
+    border-top: 1px solid rgba(255,255,255,0.5);
+    border-bottom: 1px solid rgba(0,0,0,0.3);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* User profile */
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(0,25,80,0.25);
+}
+
+.user-picture {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e5eaf0;
+    border: 2px solid white;
+    border-radius: 5px;
+    font-size: 45px;
+}
+
+.user-login {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-login h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.user-login label {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 5px;
+    color: #dceaff;
+}
+
+/* Password Input */
+.password-input {
+    display: flex;
+    gap: 5px;
+}
+
+.password-input input {
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 5px 8px;
+    border: 1px solid #777;
+    border-radius: 2px;
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+.password-input button {
+    width: 35px;
+    height: 30px;
+    color: white;
+    font-size: 18px;
+    background: linear-gradient(#8bd1f7, #1677c4);
+    border: 1px solid white;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.password-input button:hover {
+    background: linear-gradient(#b4e5ff, #278ed8);
+}
+
+#login-error {
+    min-height: 15px;
+    margin-top: 5px;
+    color: #ffd6d6;
+    font-size: 11px;
+}
+
+/* Password hint */
+.password-hint {
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(0,20,70,0.35);
+    border: 1px solid rgba(255,255,255,0.25);
+    font-size: 12px;
+}
+
+.password-hint strong {
+    color: #ffe28a;
+}
+
+.password-hint p {
+    margin-top: 6px;
+    color: #e1ecff;
+}
+
+/* System Information */
+.system-info-button {
+    margin-top: 15px;
+    padding: 7px 12px;
+    color: white;
+    background: rgba(0,30,100,0.4);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.system-info-button:hover {
+    background: rgba(0,30,100,0.7);
+}
+
+.system-info {
+    margin-top: 12px;
+    padding: 12px;
+    color: #222;
+    background: #eeeeee;
+    border: 2px solid #aaa;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.system-info h3 {
+    color: #174ca5;
+    margin-bottom: 5px;
+}
+
+/* Bottom bar */
+.login-bottom {
+    height: 55px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+    background: linear-gradient(#17469e, #0e347b);
+    border-top: 1px solid rgba(255,255,255,0.3);
+    font-size: 11px;
+    color: #dceaff;
+}
+
+@media (max-width: 500px) {
+    .login-top {
+        padding: 0 15px;
+        font-size: 14px;
+    }
+    .login-panel {
+        padding: 15px;
+    }
+    .user-profile {
+        gap: 10px;
+        padding: 10px;
+    }
+    .user-picture {
+        width: 55px;
+        height: 55px;
+        font-size: 32px;
+    }
+    .login-bottom {
+        padding: 0 15px;
+    }
+}
+
+/* Computer Power Screen */
+.power-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: black;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 2s ease;
+}
+
+/* Computer Image */
+.computer-wrapper {
+    position: relative;
+    width: 90%;
+    max-width: 1000px;
+    line-height: 0;
+}
+
+.computer-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 85vh;
+    object-fit: contain;
+}
+
+/* Clickable Power button */
+.power-button {
+    position: absolute;
+    left: 69.8%;
+    bottom: 29.4%;
+    transform: translate(-50%, -50%);
+    width: 4%;
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow:
+        0 0 5px white,
+        0 0 12px rgba(255, 255, 255, 0.8);
+    animation: powerPulse 1.5s infinite;
+}
+
+/* pulse Effect */
+@keyframes powerPulse {
+    0%, 100% {
+        box-shadow:
+            0 0 5px white,
+            0 0 12px rgba(255, 255, 255, 0.8);
+    }
+    50% {
+        box-shadow:
+            0 0 12px white,
+            0 0 25px rgba(100, 180, 255, 1);
+    }
+}
+
+/* Hover Effect */
+.power-button:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: #8fd8ff;
+    transform: translate(-50%, -50%) scale(1.15);
+}
+
+
+/* Instructions */
+#power-instruction {
+    position: absolute;
+    bottom: 25px;
+    color: #aaaaaa;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Fade out power */
+.power-screen.powering-on {
+    opacity: 0;
+    pointer-events: none;
+}

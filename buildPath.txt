@@ -1,0 +1,66 @@
+Development progress
+
+[X] Create project folders and index.html
+
+Set up the HTML, CSS, and JavaScript files.
+
+
+[X] Create the computer startup screen
+
+Add a boot screen and loading animation.
+Will add later:
+    A BIOS-style startup screen before Windows loads.
+    A blinking cursor.
+    A Windows XP loading screen with a more authentic progress animation.
+    Startup sound effects.
+    A slightly longer boot sequence.
+A transition from the loading screen into the actual desktop.
+
+[X] Build the Windows XP desktop
+
+Wallpaper, icons, taskbar, and Start menu.
+
+
+[X] Build the window system
+
+Open, close, minimize, and drag windows.
+Need to work on minimize !
+
+Notes:
+The desktop wallpaper is currently made with CSS, so we can replace it with the authentic Windows XP Bliss wallpaper later.
+The icons currently use emojis as placeholders. We'll replace them with custom retro icons.
+The application windows currently contain temporary descriptions. We'll add Alex's actual files, messages, and photographs in the next stages.
+
+[ ] Create My Documents and Notepad
+
+Display Alex's files, diary entries, and photographs.
+
+
+[ ] Create MSN Messenger and Email
+
+Display conversations and suspicious messages.
+
+
+[ ] Create Internet Explorer
+
+Build fictional websites and hidden links.
+
+
+[ ] Add clue tracking and puzzles
+
+Unlock content as the player discovers evidence.
+
+
+[ ] Build surreal environments
+
+Create the Memory Room, Forgotten Website, and Corrupted System.
+
+
+[ ] Add the final investigation and ending
+
+Connect the clues and reveal the unresolved disappearance.
+
+
+[ ] Polish and publish
+
+Add sound, animations, testing, and GitHub Pages hosting.

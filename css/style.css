@@ -818,8 +818,11 @@ body {
     left: 69.8%;
     bottom: 29.4%;
     transform: translate(-50%, -50%);
-    width: 4%;
+    width: 3.2%;
+    min-width: 18px;
+    max-width: 30px;
     aspect-ratio: 1;
+    padding: 0;
     background: rgba(255, 255, 255, 0.08);
     border: 2px solid #ffffff;
     border-radius: 50%;
@@ -867,4 +870,470 @@ body {
 .power-screen.powering-on {
     opacity: 0;
     pointer-events: none;
+}
+
+/* Application windows and XP controls */
+.window-titlebar {
+    user-select: none;
+}
+
+.window-controls {
+    display: flex;
+    gap: 3px;
+}
+
+.window-control {
+    width: 22px;
+    height: 21px;
+    padding: 0;
+    color: white;
+    font-size: 12px;
+    line-height: 18px;
+    border: 1px solid white;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.window-minimize {
+    background: linear-gradient(#79a8ef, #315fae);
+}
+
+.window-maximize {
+    background: linear-gradient(#79a8ef, #315fae);
+}
+
+.window-close {
+    background: linear-gradient(#ed7777, #c50000);
+}
+
+.app-window.maximized {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: calc(100dvh - 40px) !important;
+    max-width: none;
+}
+
+.app-window.minimized {
+    display: none;
+}
+
+.taskbar-app-button.active {
+    border: 1px solid #b5d1ff;
+    box-shadow: inset 0 0 5px #102f76;
+}
+
+/* XP application chrome */
+.xp-toolbar,
+.explorer-toolbar,
+.browser-toolbar,
+.messenger-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 5px 7px;
+    background: #ece9d8;
+    border-bottom: 1px solid #a29f91;
+    font-size: 12px;
+}
+
+.xp-toolbar button,
+.explorer-toolbar button,
+.browser-toolbar button,
+.messenger-toolbar button,
+.file-item,
+.contact-item,
+.browser-link,
+.start-footer button {
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+.xp-toolbar button,
+.explorer-toolbar button,
+.browser-toolbar button,
+.messenger-toolbar button,
+.start-footer button {
+    min-height: 24px;
+    padding: 2px 8px;
+    background: #f4f3ec;
+    border: 1px solid #918f82;
+    cursor: pointer;
+}
+
+.xp-toolbar button:hover,
+.explorer-toolbar button:hover,
+.browser-toolbar button:hover,
+.messenger-toolbar button:hover,
+.start-footer button:hover {
+    border-color: #316ac5;
+}
+
+.explorer-address {
+    flex: 1;
+    min-width: 40px;
+    height: 24px;
+    padding: 3px 7px;
+    background: white;
+    border: 1px solid #7a96b8;
+    font-size: 12px;
+}
+
+.explorer-layout,
+.messenger-layout {
+    display: grid;
+    height: 360px;
+    background: white;
+}
+
+.explorer-layout {
+    grid-template-columns: 150px 1fr;
+}
+
+.explorer-sidebar,
+.messenger-sidebar {
+    padding: 10px;
+    background: #d8e6fa;
+    border-right: 1px solid #91aee2;
+}
+
+.explorer-sidebar h3,
+.messenger-sidebar h3 {
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.explorer-tree-button,
+.explorer-location {
+    display: block;
+    width: 100%;
+    margin: 3px 0;
+    padding: 5px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.explorer-tree-button:hover,
+.explorer-location:hover {
+    background: #b9cff3;
+}
+
+.file-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 120px);
+    align-content: start;
+    gap: 12px;
+    padding: 15px;
+    overflow: auto;
+}
+
+.file-item {
+    width: 120px;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    text-align: center;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.file-item:hover {
+    background: #e8f1ff;
+    border: 1px dotted #316ac5;
+}
+
+.file-icon {
+    min-height: 42px;
+    font-size: 36px;
+}
+
+.text-viewer,
+.photo-viewer,
+.browser-page,
+.chat-view,
+.recycle-view,
+.final-message {
+    background: white;
+    color: #222;
+}
+
+.text-viewer {
+    width: 100%;
+    min-height: 330px;
+    padding: 18px;
+    overflow: auto;
+    white-space: pre-wrap;
+    font-family: "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    border: 0;
+}
+
+.photo-viewer {
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+.photo-viewer img {
+    max-width: 100%;
+    max-height: 335px;
+    border: 1px solid #777;
+    image-rendering: auto;
+}
+
+.photo-caption {
+    margin-top: 6px;
+    color: #444;
+    font-size: 12px;
+}
+
+/* Messenger */
+.messenger-window {
+    height: 450px;
+}
+
+.messenger-layout {
+    grid-template-columns: 180px 1fr;
+    height: 385px;
+}
+
+.messenger-profile {
+    padding: 8px;
+    margin-bottom: 10px;
+    background: #edf5ff;
+    border: 1px solid #99b5df;
+    font-size: 12px;
+}
+
+.messenger-profile strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #174ca5;
+}
+
+.contact-item {
+    width: 100%;
+    display: block;
+    margin: 2px 0;
+    padding: 7px 5px;
+    background: transparent;
+    border: 1px solid transparent;
+    text-align: left;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.contact-item:hover,
+.contact-item.active {
+    background: #b8cff3;
+    border: 1px solid #7896c8;
+}
+
+.contact-status {
+    color: #1a7b22;
+}
+
+.contact-status.offline {
+    color: #777;
+}
+
+.chat-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.chat-heading {
+    min-height: 32px;
+    padding: 7px 10px;
+    background: #f7f7f7;
+    border-bottom: 1px solid #bbb;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.chat-history {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    font-size: 12px;
+}
+
+.chat-message {
+    margin-bottom: 12px;
+    line-height: 1.45;
+}
+
+.chat-message time {
+    color: #777;
+    margin-right: 6px;
+}
+
+.chat-message strong {
+    color: #174ca5;
+}
+
+.chat-message.unknown strong {
+    color: #9a1717;
+}
+
+.chat-compose {
+    min-height: 72px;
+    padding: 8px;
+    background: #ece9d8;
+    border-top: 1px solid #aaa;
+}
+
+.chat-compose textarea {
+    width: 100%;
+    height: 40px;
+    resize: none;
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+/* Browser */
+.browser-window {
+    height: 470px;
+}
+
+.browser-toolbar input {
+    flex: 1;
+    height: 24px;
+    padding: 3px 6px;
+    font-size: 12px;
+}
+
+.browser-address-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 7px;
+    background: #ece9d8;
+    border-bottom: 1px solid #aaa;
+    font-size: 12px;
+}
+
+.browser-address-row input {
+    flex: 1;
+    height: 24px;
+}
+
+.browser-page {
+    height: 365px;
+    overflow: auto;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 12px;
+}
+
+.old-browser {
+    min-height: 100%;
+    background: #f2f0e8;
+}
+
+.old-browser-header {
+    padding: 12px 16px;
+    color: white;
+    background: #345b92;
+}
+
+.old-browser-body {
+    padding: 16px;
+}
+
+.old-browser-body h2 {
+    margin-bottom: 10px;
+    color: #234c82;
+}
+
+.old-browser-body article,
+.forum-thread {
+    padding: 12px;
+    margin-bottom: 10px;
+    background: white;
+    border: 1px solid #bbb;
+}
+
+.browser-link {
+    display: inline-block;
+    margin: 4px 8px 4px 0;
+    color: #0000cc;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.mystery-page {
+    background: #111;
+    color: #b9b9b9;
+}
+
+.mystery-page .old-browser-header {
+    background: #2a2a2a;
+}
+
+.corrupt-line {
+    color: #d5d5d5;
+    background: #262626;
+    padding: 8px;
+    margin: 8px 0;
+    letter-spacing: 1px;
+}
+
+.recycle-view {
+    min-height: 360px;
+}
+
+.recycle-empty {
+    padding: 30px;
+    color: #777;
+}
+
+.final-message {
+    min-height: 330px;
+    padding: 30px;
+    line-height: 1.7;
+    font-family: "Courier New", monospace;
+}
+
+.final-message h2 {
+    margin-bottom: 16px;
+    color: #174ca5;
+}
+
+.glitch-notice {
+    animation: glitchFlash 0.8s steps(2) 3;
+}
+
+@keyframes glitchFlash {
+    0%, 100% { filter: none; }
+    50% { filter: contrast(1.8) brightness(0.7); }
+}
+
+.start-footer button {
+    color: white;
+    background: #245ea6;
+    border-color: #9bbcf0;
+    font-size: 11px;
+}
+
+.app-window .window-content {
+    height: calc(100% - 30px);
+    padding: 0;
+}
+
+.app-window {
+    min-height: 220px;
 }

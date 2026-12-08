@@ -2,6 +2,27 @@
 
 var STORAGE_KEY = "afterTheLoginProgress";
 var progress = loadProgress();
+var clueNotificationTimer;
+var endingSequenceStarted = false;
+var endingClockFrozen = false;
+var endingContactOffline = false;
+var endingTimers = [];
+var endingToast;
+var endingKeyboardBlocker;
+
+var clueDetails = {
+    readme: { title: "Read Me.txt", source: "Owner's note" },
+    diary: { title: "Diary - October 14", source: "Personal folder" },
+    note: { title: "Personal Note", source: "Personal folder" },
+    photo: { title: "IMG_1014.jpg", source: "My Pictures" },
+    jamie: { title: "Conversation with Jamie", source: "MSN Messenger" },
+    sarah: { title: "Conversation with Sarah", source: "MSN Messenger" },
+    unknown: { title: "Unknown Contact", source: "MSN Messenger" },
+    blog: { title: "Alex's notebook", source: "Internet Explorer" },
+    forum: { title: "StationForums.net", source: "Internet Explorer" },
+    mystery: { title: "oldstation.net", source: "Internet Explorer" },
+    deleted: { title: "Deleted file", source: "Recycle Bin" }
+};
 
 // Load saved clue and restored-file progress from the browser.
 function loadProgress() {
@@ -11,13 +32,14 @@ function loadProgress() {
             return {
                 clues: Array.isArray(saved.clues) ? saved.clues : [],
                 restored: Array.isArray(saved.restored) ? saved.restored : [],
-                loggedIn: saved.loggedIn === true
+                loggedIn: saved.loggedIn === true,
+                deletedClueFile: typeof saved.deletedClueFile === "string" ? saved.deletedClueFile : ""
             };
         }
     } catch (error) {
         console.warn("Could not load saved progress.", error);
     }
-    return { clues: [], restored: [], loggedIn: false };
+    return { clues: [], restored: [], loggedIn: false, deletedClueFile: "" };
 }
 
 // Save the current game progress in localStorage.
@@ -31,9 +53,21 @@ function saveProgress() {
 
 // Record a clue and unlock the ending when all required clues are found.
 function discoverClue(clueName) {
-    if (progress.clues.indexOf(clueName) === -1) {
-        progress.clues.push(clueName);
-        saveProgress();
+    if (progress.clues.indexOf(clueName) !== -1) {
+        return;
+    }
+    progress.clues.push(clueName);
+    saveProgress();
+
+    // Let the player know a new discovery was saved.
+    showClueNotification(clueName);
+
+    // Keep open guidance windows in sync with newly saved progress.
+    if (openWindows.journal) {
+        renderClueJournal(openWindows.journal.window);
+    }
+    if (openWindows.hints) {
+        renderHintsWindow(openWindows.hints.window);
     }
 
     var required = ["readme", "diary", "note", "photo", "jamie", "unknown", "deleted", "mystery"];
@@ -56,6 +90,20 @@ function discoverClue(clueName) {
             addFinalDesktopIcon();
         }, 500);
     }
+}
+
+// Show a short Windows-style notification for a newly discovered clue.
+function showClueNotification(clueName) {
+    var notification = document.getElementById("clue-notification");
+    var clue = clueDetails[clueName];
+    notification.textContent = "New clue discovered: " + (clue ? clue.title : "A new detail");
+    notification.classList.remove("hidden");
+
+    window.clearTimeout(clueNotificationTimer);
+    // Hide the notification without interrupting exploration.
+    clueNotificationTimer = window.setTimeout(function() {
+        notification.classList.add("hidden");
+    }, 4200);
 }
 
 var startupScreen = document.getElementById("startup-screen");
@@ -152,6 +200,7 @@ document.addEventListener("click", function(event) {
 });
 
 var clock = document.getElementById("clock");
+var clockInterval;
 
 // Display the current time in the taskbar's 12-hour format.
 function updateClock() {
@@ -169,7 +218,7 @@ function updateClock() {
     clock.textContent = hours + ":" + minutes + " " + period;
 }
 updateClock();
-setInterval(updateClock, 1000);
+clockInterval = window.setInterval(updateClock, 1000);
 
 var windowContainer = document.getElementById("window-container");
 var taskbarApps = document.getElementById("taskbar-apps");
@@ -180,11 +229,17 @@ var applications = {
     documents: { title: "My Documents", icon: "📁" },
     messenger: { title: "MSN Messenger", icon: "💬" },
     internet: { title: "Internet Explorer", icon: "🌐" },
-    recycle: { title: "Recycle Bin", icon: "🗑️" }
+    recycle: { title: "Recycle Bin", icon: "🗑️" },
+    hints: { title: "Help and Support", icon: "❔" },
+    journal: { title: "Clue Journal", icon: "📓" },
+    final: { title: "AFTER_THE_LOGIN.txt", icon: "📄" }
 };
 
 // Create an application window or bring its existing window to the front.
 function openApplication(appName) {
+    if (endingSequenceStarted && appName !== "messenger") {
+        return;
+    }
     var app = applications[appName];
     if (!app) {
         return;
@@ -202,7 +257,11 @@ function openApplication(appName) {
     var appWindow = document.createElement("div");
     appWindow.className = "app-window";
     appWindow.dataset.app = appName;
-    appWindow.style.width = appName === "messenger" ? "650px" : appName === "internet" ? "720px" : "560px";
+    appWindow.style.width = appName === "messenger" ? "650px" : appName === "internet" ? "720px" :
+        appName === "hints" || appName === "journal" ? "460px" : appName === "final" ? "600px" : "560px";
+    if (appName === "final") {
+        appWindow.classList.add("ending-notepad-window");
+    }
     appWindow.innerHTML =
         '<div class="window-titlebar">' +
             '<span>' + app.icon + " " + app.title + '</span>' +
@@ -365,7 +424,158 @@ function renderApplication(appName, appWindow) {
         renderBrowser(appWindow, "alexs-blog");
     } else if (appName === "recycle") {
         renderRecycleBin(appWindow);
+    } else if (appName === "hints") {
+        renderHintsWindow(appWindow);
+    } else if (appName === "journal") {
+        renderClueJournal(appWindow);
+    } else if (appName === "final") {
+        renderFinalMessage(appWindow);
     }
+}
+
+// Choose a non-spoiling hint from the player's actual discovered clues.
+function getCurrentHint() {
+    var clues = progress.clues;
+    var hasPersonalFile = clues.indexOf("diary") !== -1 || clues.indexOf("note") !== -1;
+    var hasConversation = clues.indexOf("jamie") !== -1 || clues.indexOf("unknown") !== -1;
+
+    if (!hasPersonalFile) {
+        return "I left a few things in My Documents. The Personal folder might be a good place to start.";
+    }
+    if (hasPersonalFile && !hasConversation) {
+        return "I used to talk to people online. See if any of my old MSN conversations are still here.";
+    }
+    if (hasConversation && clues.indexOf("photo") === -1) {
+        return "Some of those messages mention a picture. I think I saved it in My Pictures.";
+    }
+    if (clues.indexOf("photo") !== -1 && clues.indexOf("mystery") === -1) {
+        return "I kept a few pages in Internet Explorer favorites. Maybe one of them explains the station.";
+    }
+    if (clues.indexOf("mystery") !== -1 && clues.indexOf("deleted") === -1) {
+        return "I deleted some things before I left. The Recycle Bin may still have them.";
+    }
+    if (clues.indexOf("deleted") !== -1) {
+        return "I have left notes in a few places. The Clue Journal can help you revisit them.";
+    }
+    return "Take your time. My Documents, Messenger, Internet Explorer, and the Recycle Bin may each have something useful.";
+}
+
+// Render the current hint and provide a direct route to the clue journal.
+function renderHintsWindow(appWindow) {
+    var content = appWindow.querySelector(".window-content");
+    content.className = "window-content guidance-window-content";
+    content.innerHTML =
+        '<div class="xp-toolbar"><strong>Help and Support</strong><span>Alex\'s computer</span></div>' +
+        '<section class="guidance-paper">' +
+            '<h2>A small hint</h2>' +
+            '<p class="hint-from-alex">"' + escapeHtml(getCurrentHint()) + '"</p>' +
+            '<p class="guidance-signoff">— Alex</p>' +
+            '<button type="button" class="guidance-journal-button">Open Clue Journal</button>' +
+        '</section>';
+    // Open the journal without closing the hint window.
+    content.querySelector(".guidance-journal-button").addEventListener("click", function() {
+        openApplication("journal");
+    });
+}
+
+// Render discovered clues as a journal the player can use to revisit sources.
+function renderClueJournal(appWindow) {
+    var content = appWindow.querySelector(".window-content");
+    content.className = "window-content guidance-window-content";
+    content.innerHTML =
+        '<div class="xp-toolbar"><strong>Clue Journal</strong><span>Saved on this computer</span></div>' +
+        '<section class="journal-paper">' +
+            '<p class="journal-intro">Things I noticed while looking through Alex\'s computer:</p>' +
+            '<div class="journal-list"></div>' +
+        '</section>';
+
+    var journalList = content.querySelector(".journal-list");
+    var discovered = progress.clues.filter(function(clueName) {
+        return clueName !== "finalReady";
+    });
+
+    if (!discovered.length) {
+        journalList.innerHTML = '<p class="journal-empty">Nothing written down yet. Keep looking around.</p>';
+        return;
+    }
+
+    discovered.forEach(function(clueName) {
+        var clue = clueDetails[clueName] || { title: "An unfamiliar detail", source: "Computer" };
+        var title = clueName === "deleted" && progress.deletedClueFile ?
+            getDeletedFileName(progress.deletedClueFile) : clue.title;
+        var row = document.createElement("div");
+        row.className = "journal-entry";
+        row.innerHTML =
+            '<div><strong>' + escapeHtml(title) + '</strong><span>' + escapeHtml(clue.source) + '</span></div>' +
+            '<button type="button" class="journal-revisit" data-clue="' + escapeHtml(clueName) + '">Revisit</button>';
+        // Reopen the application or file where this clue was found.
+        row.querySelector(".journal-revisit").addEventListener("click", function() {
+            revisitClue(clueName);
+        });
+        journalList.appendChild(row);
+    });
+}
+
+// Reopen a clue's original document, conversation, web page, or deleted file.
+function revisitClue(clueName) {
+    var documentSources = {
+        readme: { folder: ["My Documents"], file: "readme" },
+        diary: { folder: ["My Documents", "Personal"], file: "diary" },
+        note: { folder: ["My Documents", "Personal"], file: "note" },
+        photo: { folder: ["My Documents", "My Pictures"], file: "photo" }
+    };
+
+    if (documentSources[clueName]) {
+        var source = documentSources[clueName];
+        openApplication("documents");
+        documentPath = source.folder.slice();
+        var documentsWindow = openWindows.documents.window;
+        renderDocuments(documentsWindow);
+        var entry = getDocumentEntries().filter(function(item) {
+            return item.file === source.file;
+        })[0];
+        if (entry) {
+            openDocument(documentsWindow, entry);
+        }
+    } else if (clueName === "jamie" || clueName === "sarah" || clueName === "unknown") {
+        openApplication("messenger");
+        openConversation(openWindows.messenger.window.querySelector(".window-content"), clueName);
+    } else if (clueName === "blog" || clueName === "forum" || clueName === "mystery") {
+        openApplication("internet");
+        navigateBrowser(openWindows.internet.window, clueName === "blog" ? "alexs-blog" : clueName, true);
+    } else if (clueName === "deleted") {
+        var deletedFile = progress.deletedClueFile || "dont-open";
+        if (progress.restored.indexOf(deletedFile) !== -1) {
+            openApplication("documents");
+            documentPath = ["My Documents"];
+            var restoredWindow = openWindows.documents.window;
+            renderDocuments(restoredWindow);
+            var restoredIds = {
+                "dont-open": "restored-dont-open",
+                message: "restored-message",
+                backup: "restored-backup"
+            };
+            var restoredEntry = getDocumentEntries().filter(function(item) {
+                return item.file === restoredIds[deletedFile];
+            })[0];
+            if (restoredEntry) {
+                openDocument(restoredWindow, restoredEntry);
+            }
+        } else {
+            openApplication("recycle");
+            openDeletedFile(openWindows.recycle.window, deletedFile);
+        }
+    }
+}
+
+// Return the visible filename associated with a Recycle Bin item ID.
+function getDeletedFileName(fileId) {
+    var fileNames = {
+        "dont-open": "dont_open.txt",
+        message: "old_message.txt",
+        backup: "IMG_1014_backup.jpg"
+    };
+    return fileNames[fileId] || "Deleted file";
 }
 
 // Render the current folder and attach its navigation and file interactions.
@@ -373,7 +583,6 @@ function renderDocuments(appWindow) {
     var content = appWindow.querySelector(".window-content");
     var pathName = documentPath.join(" > ");
     var entries = getDocumentEntries();
-
     content.innerHTML =
         '<div class="explorer-toolbar">' +
             '<button type="button" class="explorer-back">Back</button>' +
@@ -388,7 +597,6 @@ function renderDocuments(appWindow) {
             '</aside>' +
             '<div class="file-list"></div>' +
         '</div>';
-
     var fileList = content.querySelector(".file-list");
     entries.forEach(
         // Create a clickable Explorer item for each folder or file.
@@ -411,7 +619,6 @@ function renderDocuments(appWindow) {
             fileList.appendChild(item);
         }
     );
-
     // Navigate to the parent folder.
     content.querySelector(".explorer-back").addEventListener("click", function() {
         if (documentPath.length > 1) {
@@ -419,7 +626,6 @@ function renderDocuments(appWindow) {
             renderDocuments(appWindow);
         }
     });
-
     // Jump directly to a known My Documents location.
     content.querySelectorAll(".explorer-location").forEach(function(locationButton) {
         // Update the current folder from the selected sidebar shortcut.
@@ -450,15 +656,14 @@ function getDocumentEntries() {
     var entries = [
         { name: "Personal", type: "folder" },
         { name: "My Pictures", type: "folder" },
+        { name: "READ ME FIRST.txt", type: "text", file: "readme-first" },
         { name: "Read Me.txt", type: "text", file: "readme" }
     ];
-
     var restoredEntries = {
         "dont-open": { name: "dont_open.txt", type: "text", file: "restored-dont-open" },
         "message": { name: "old_message.txt", type: "text", file: "restored-message" },
         "backup": { name: "IMG_1014_backup.jpg", type: "photo", file: "restored-backup" }
     };
-
     progress.restored.forEach(
         // Add files that have been restored from the Recycle Bin.
         function(fileName) {
@@ -475,10 +680,11 @@ function getDocumentEntries() {
 function openDocument(appWindow, entry) {
     var content = appWindow.querySelector(".window-content");
     var text = "";
-
     if (entry.file === "readme") {
         discoverClue("readme");
         text = "Hey! If you're reading this, welcome to my computer.\n\nI keep forgetting where I put everything, so I made this file to remind myself.\n\nMost of my important stuff is in the Personal folder. Photos are in My Pictures.\n\nI should probably clean this computer up someday.\n\n- Alex";
+    } else if (entry.file === "readme-first") {
+        text = "Hi,\n\nIf this is your first time using my computer, a quick note:\n\nDouble-click a folder or file to open it. Use the Back button to return to the folder you were in.\n\nMy Documents has my notes and pictures. MSN Messenger has old conversations. Internet Explorer has a few pages I used to visit. The Recycle Bin has things I deleted.\n\nI am trying to make sense of what happened on October 14. Maybe looking through all this will help.\n\n- Alex\nOctober 2005";
     } else if (entry.file === "diary") {
         discoverClue("diary");
         text = "October 14, 2005\n\nJamie says I am imagining things. Maybe I am.\n\nSomeone has been sending me messages that arrive when I am not online. The account name keeps changing, but the words are always the same:\n\n\"You kept the photograph. That means you remember.\"\n\nI went to the old station tonight. There was a light in the waiting room even though it has been closed for years. The person waiting there knew my name.\n\nI am meeting Jamie in the morning. I left a copy of the photograph in My Pictures. I do not think I should keep the original, but I cannot throw it away.\n\nI do not know who I can trust anymore.\n\nThe person outside just";
@@ -497,7 +703,7 @@ function openDocument(appWindow, entry) {
                 '<strong>IMG_1014.jpg</strong>' +
             '</div>' +
             '<div class="photo-viewer">' +
-                '<img src="assets/images/IMG_1014.svg" alt="Alex and Jamie outside the abandoned train station">' +
+                '<img src="assets/images/IMG_1014.jpg" alt="Alex and Jamie outside the abandoned train station">' +
                 '<p class="photo-caption">October 14, 2005 - Alex and Jamie outside the old train station</p>' +
             '</div>';
         // Return from the photo viewer to the current folder.
@@ -512,7 +718,7 @@ function openDocument(appWindow, entry) {
                 '<strong>IMG_1014_backup.jpg</strong>' +
             '</div>' +
             '<div class="photo-viewer">' +
-                '<img src="assets/images/IMG_1014.svg" alt="Restored backup of Alex and Jamie outside the abandoned train station">' +
+                '<img src="assets/images/IMG_1014.jpg" alt="Restored backup of Alex and Jamie outside the abandoned train station">' +
                 '<p class="photo-caption">Restored backup - the image data may have changed.</p>' +
             '</div>';
         // Return from the restored photo preview to My Documents.
@@ -521,7 +727,6 @@ function openDocument(appWindow, entry) {
         });
         return;
     }
-
     content.innerHTML =
         '<div class="xp-toolbar">' +
             '<button type="button" class="text-back">Back</button>' +
@@ -564,14 +769,18 @@ function renderMessenger(appWindow) {
                 '<h3>Contacts</h3>' +
                 '<button type="button" class="contact-item" data-contact="jamie">● Jamie <span class="contact-status">Online</span></button>' +
                 '<button type="button" class="contact-item" data-contact="sarah">○ Sarah <span class="contact-status offline">Offline</span></button>' +
-                '<button type="button" class="contact-item" data-contact="unknown">● Unknown Contact <span class="contact-status">Online</span></button>' +
+                '<button type="button" class="contact-item" data-contact="unknown">' +
+                    (endingContactOffline ? "○ Unknown Contact " : "● Unknown Contact ") +
+                    '<span class="contact-status' + (endingContactOffline ? " offline" : "") + '">' +
+                        (endingContactOffline ? "Offline" : "Online") +
+                    '</span>' +
+                '</button>' +
             '</aside>' +
             '<div class="chat-view">' +
                 '<div class="chat-heading">Select a contact</div>' +
                 '<div class="chat-history"><p>Select a conversation.</p></div>' +
             '</div>' +
         '</div>';
-
     content.querySelectorAll(".contact-item").forEach(
         // Attach a conversation-opening handler to each contact.
         function(button) {
@@ -597,7 +806,6 @@ function openConversation(content, contactName) {
     var history = content.querySelector(".chat-history");
     content.querySelector(".chat-heading").textContent = names[contactName] + " - Conversation";
     history.innerHTML = "";
-
     messengerConversations[contactName].forEach(
         // Render each message with its timestamp and sender.
         function(message) {
@@ -610,7 +818,6 @@ function openConversation(content, contactName) {
             history.appendChild(line);
         }
     );
-
     discoverClue(contactName);
 }
 
@@ -633,7 +840,6 @@ function renderBrowser(appWindow, pageName) {
             '<button type="button" class="browser-go">Go</button>' +
         '</div>' +
         '<div class="browser-page"></div>';
-
     // Navigate to the previous page in browser history.
     content.querySelector(".browser-back").addEventListener("click", function() {
         if (browserHistory.length > 1) {
@@ -651,7 +857,6 @@ function renderBrowser(appWindow, pageName) {
     content.querySelector(".browser-home").addEventListener("click", function() {
         navigateBrowser(appWindow, "alexs-blog", true);
     });
-
     navigateBrowser(appWindow, pageName, true);
 }
 
@@ -660,7 +865,6 @@ function navigateBrowser(appWindow, pageName, addHistory) {
     var content = appWindow.querySelector(".window-content");
     var page = content.querySelector(".browser-page");
     var address = content.querySelector(".browser-address");
-
     if (!page) {
         return;
     }
@@ -670,7 +874,6 @@ function navigateBrowser(appWindow, pageName, addHistory) {
         }
         browserFuture = [];
     }
-
     if (pageName === "alexs-blog") {
         address.value = "http://www.alex-home.net/";
         page.innerHTML =
@@ -718,7 +921,6 @@ function navigateBrowser(appWindow, pageName, addHistory) {
             appWindow.classList.remove("glitch-notice");
         }, 3000);
     }
-
     page.querySelectorAll(".browser-link").forEach(
         // Connect each on-page link to its local fictional destination.
         function(link) {
@@ -746,7 +948,6 @@ function renderRecycleBin(appWindow) {
         { id: "backup", name: "IMG_1014_backup.jpg", icon: "🖼️" }
     ];
     var fileList = content.querySelector(".file-list");
-
     files.forEach(
         // Build an item only when it remains in the Recycle Bin.
         function(file) {
@@ -769,7 +970,6 @@ function renderRecycleBin(appWindow) {
     if (!fileList.children.length) {
         fileList.innerHTML = '<p class="recycle-empty">The Recycle Bin is empty.</p>';
     }
-
     // Open My Documents from the Recycle Bin toolbar.
     content.querySelector(".recycle-back").addEventListener("click", function() {
         openApplication("documents");
@@ -779,8 +979,11 @@ function renderRecycleBin(appWindow) {
 // Preview a deleted file and offer to restore it to My Documents.
 function openDeletedFile(appWindow, fileName) {
     var content = appWindow.querySelector(".window-content");
+    if (!progress.deletedClueFile) {
+        progress.deletedClueFile = fileName;
+        saveProgress();
+    }
     discoverClue("deleted");
-
     var text = "";
     if (fileName === "dont-open") {
         text = "IF YOU FOUND THIS AFTER THE LOGIN:\n\nAlex was not taken. Alex chose to remain where the memory is stored.\n\nThere is no building on 14th Street. There was never a train. The photograph was taken after Alex left the room.\n\nDo not close the computer yet.";
@@ -789,11 +992,10 @@ function openDeletedFile(appWindow, fileName) {
     } else {
         text = "This file could not be previewed. The photograph appears to have been modified by 14 pixels.";
     }
-
     content.innerHTML =
         '<div class="xp-toolbar">' +
             '<button type="button" class="deleted-back">Back</button>' +
-            '<strong>' + (fileName === "backup" ? "IMG_1014_backup.jpg" : fileName === "message" ? "old_message.txt" : "dont_open.txt") + '</strong>' +
+            '<strong>' + escapeHtml(getDeletedFileName(fileName)) + '</strong>' +
             '<button type="button" class="deleted-restore">Restore</button>' +
         '</div>' +
         '<textarea class="text-viewer" readonly>' + escapeHtml(text) + '</textarea>';
@@ -854,52 +1056,199 @@ function addFinalDesktopIcon() {
     icon.dataset.app = "final";
     icon.innerHTML = '<div class="icon-image">⬛</div><span>AFTER_THE_LOGIN.txt</span>';
     icon.addEventListener("dblclick", function() {
-        openFinalMessage();
+        openApplication("final");
     });
     desktopIcons.appendChild(icon);
 }
 
-// Open the final story message in its own application window.
-function openFinalMessage() {
-    var appName = "final";
-    if (openWindows[appName]) {
+// Render the ending document in the shared XP application and Notepad-style viewer.
+function renderFinalMessage(appWindow) {
+    var content = appWindow.querySelector(".window-content");
+    content.className = "window-content ending-notepad-content";
+    content.innerHTML =
+        '<div class="ending-notepad-menu">File&nbsp;&nbsp; Edit&nbsp;&nbsp; Format&nbsp;&nbsp; View&nbsp;&nbsp; Help</div>' +
+        '<pre class="ending-notepad-text"><span class="ending-typed-text"></span><span class="ending-cursor" aria-hidden="true">▌</span></pre>' +
+        '<div class="ending-notepad-status">Ln 1, Col 1</div>';
+    startEndingSequence(content.querySelector(".ending-typed-text"));
+}
+
+// Schedule an ending step and keep its timer available for cleanup.
+function scheduleEndingStep(callback, delay) {
+    var timerId = window.setTimeout(function() {
+        endingTimers = endingTimers.filter(function(timer) {
+            return timer !== timerId;
+        });
+        callback();
+    }, delay);
+    endingTimers.push(timerId);
+    return timerId;
+}
+
+// Remove all pending sequence timers when the ending screen takes over.
+function clearEndingTimers() {
+    endingTimers.forEach(function(timerId) {
+        window.clearTimeout(timerId);
+    });
+    endingTimers = [];
+}
+
+// Prevent keyboard activation of desktop controls once the ending begins.
+function blockEndingKeyboard(event) {
+    if (!endingSequenceStarted) {
         return;
     }
-    var appWindow = document.createElement("div");
-    appWindow.className = "app-window";
-    appWindow.dataset.app = appName;
-    appWindow.style.width = "560px";
-    appWindow.innerHTML =
-        '<div class="window-titlebar"><span>📄 AFTER_THE_LOGIN.txt</span><div class="window-controls"><button class="window-control window-close" type="button">X</button></div></div>' +
-        '<div class="final-message">' +
-            '<h2>AFTER THE LOGIN</h2>' +
-            '<p>Jamie,</p>' +
-            '<p>If you are reading this, the machine finally forgot me in the right way.</p>' +
-            '<p>I heard the voice in room 14, but it was not waiting for me. It was waiting for you. Every message I left is a doorway back to the last night I remember: 11:47 PM, October 14, 2005.</p>' +
-            '<p>I did not disappear. I stayed on the other side of the login because someone had to leave the password behind.</p>' +
-            '<p>The photograph is still outside the station. The boy in the dark window is not me anymore.</p>' +
-            '<p>Do not go looking for me.<br>Just remember the version of me that was alive before this began.</p>' +
-            '<p>- Alex</p>' +
-            '<p style="margin-top:20px;color:#777;">[END OF FILE]</p>' +
-        '</div>';
-    windowContainer.appendChild(appWindow);
-    var taskbarButton = document.createElement("button");
-    taskbarButton.className = "taskbar-app-button";
-    taskbarButton.textContent = "📄 AFTER_THE_LOGIN.txt";
-    taskbarApps.appendChild(taskbarButton);
-    openWindows[appName] = { window: appWindow, taskbarButton: taskbarButton };
-    // Close the ending document window.
-    appWindow.querySelector(".window-close").addEventListener("click", function() {
-        closeApplication(appName);
+    event.preventDefault();
+    event.stopPropagation();
+}
+
+// Reveal Alex's exact final message before beginning the last desktop events.
+function startEndingSequence(textElement) {
+    if (endingSequenceStarted) {
+        return;
+    }
+    endingSequenceStarted = true;
+    desktopScreen.classList.add("ending-sequence-active");
+    endingKeyboardBlocker = blockEndingKeyboard;
+    document.addEventListener("keydown", endingKeyboardBlocker, true);
+
+    var lines = [
+        { text: "AFTER THE LOGIN" },
+        { text: "Jamie," },
+        { text: "If you are reading this, the machine finally forgot me in the right way." },
+        { text: "I heard the voice in room 14, but it was not waiting for me. It was waiting for you. Every message I left is a doorway back to the last night I remember: 11:47 PM, October 14, 2005." },
+        {
+            text: "I did not disappear.",
+            pauseAfter: 1500,
+            continuation: " I stayed on the other side of the login because someone had to leave the password behind."
+        },
+        { text: "The photograph is still outside the station. The boy in the dark window is not me anymore." },
+        { text: "Do not go looking for me." },
+        { text: "Just remember the version of me that was alive before this began.", separator: "\n" },
+        { text: "- Alex" },
+        { text: "[END OF FILE]" }
+    ];
+
+    // Reveal paragraphs one at a time, pausing after the specified sentence.
+    function revealLine(index) {
+        if (index >= lines.length) {
+            scheduleEndingStep(freezeClockAndContinue, 5000);
+            return;
+        }
+        var line = lines[index];
+        textElement.appendChild(document.createTextNode((line.separator || (index ? "\n\n" : "")) + line.text));
+        if (line.pauseAfter) {
+            scheduleEndingStep(function() {
+                textElement.appendChild(document.createTextNode(line.continuation));
+                scheduleEndingStep(function() {
+                    revealLine(index + 1);
+                }, 1500);
+            }, line.pauseAfter);
+            return;
+        }
+        scheduleEndingStep(function() {
+            revealLine(index + 1);
+        }, 1500);
+    }
+
+    revealLine(0);
+}
+
+// Freeze the taskbar clock, briefly flicker the desktop, then alert the player.
+function freezeClockAndContinue() {
+    if (endingClockFrozen) {
+        return;
+    }
+    endingClockFrozen = true;
+    window.clearInterval(clockInterval);
+    clock.textContent = "11:47 PM";
+    desktopScreen.classList.add("ending-flicker");
+    scheduleEndingStep(function() {
+        desktopScreen.classList.remove("ending-flicker");
+        showEndingNotification();
+    }, 1100);
+}
+
+// Show the requested MSN-style notification before opening its conversation.
+function showEndingNotification() {
+    endingToast = document.createElement("div");
+    endingToast.className = "ending-toast";
+    endingToast.setAttribute("role", "status");
+    endingToast.innerHTML =
+        '<strong>MSN Messenger</strong>' +
+        '<span>Unknown Contact</span>' +
+        '<p>Jamie, you shouldn\'t have logged in.</p>';
+    desktopScreen.appendChild(endingToast);
+    scheduleEndingStep(openEndingConversation, 1000);
+    scheduleEndingStep(function() {
+        if (endingToast) {
+            endingToast.classList.add("ending-toast-hide");
+        }
+    }, 2800);
+}
+
+// Open the existing Messenger application and reveal Unknown Contact's message.
+function openEndingConversation() {
+    openApplication("messenger");
+    var content = openWindows.messenger.window.querySelector(".window-content");
+    var unknownContact = content.querySelector('.contact-item[data-contact="unknown"]');
+    content.querySelectorAll(".contact-item").forEach(function(contact) {
+        contact.classList.remove("active");
     });
-    // Restore the ending document from its taskbar button.
-    taskbarButton.addEventListener("click", function() {
-        appWindow.classList.remove("minimized");
-        appWindow.style.display = "block";
-        focusWindow(appWindow);
+    unknownContact.classList.add("active");
+    openConversation(content, "unknown");
+    var history = content.querySelector(".chat-history");
+    var message = document.createElement("div");
+    message.className = "chat-message unknown ending-chat-message";
+    message.innerHTML =
+        '<time>10/14/2005 11:47 PM</time>' +
+        '<strong>Unknown Contact:</strong> ' +
+        '<span class="ending-chat-text"></span>' +
+        '<span class="ending-chat-cursor" aria-hidden="true">▌</span>';
+    history.appendChild(message);
+    history.scrollTop = history.scrollHeight;
+    var response = "You found what Alex left behind. But you weren't supposed to find it.";
+    var position = 0;
+    var responseElement = message.querySelector(".ending-chat-text");
+    function revealResponse() {
+        if (position >= response.length) {
+            endingContactOffline = true;
+            unknownContact.firstChild.nodeValue = "○ Unknown Contact ";
+            var status = unknownContact.querySelector(".contact-status");
+            status.classList.add("offline");
+            status.textContent = "Offline";
+            scheduleEndingStep(fadeToFinalScreen, 900);
+            return;
+        }
+        responseElement.textContent += response.charAt(position);
+        position += 1;
+        history.scrollTop = history.scrollHeight;
+        scheduleEndingStep(revealResponse, 50);
+    }
+    revealResponse();
+}
+
+// Fade out the XP desktop and reveal the minimal final title card.
+function fadeToFinalScreen() {
+    desktopScreen.classList.add("ending-fade-out");
+    scheduleEndingStep(showFinalScreen, 2800);
+}
+
+// Clean up sequence listeners and timers before showing the final screen.
+function showFinalScreen() {
+    clearEndingTimers();
+    if (endingToast) {
+        endingToast.remove();
+        endingToast = null;
+    }
+    if (endingKeyboardBlocker) {
+        document.removeEventListener("keydown", endingKeyboardBlocker, true);
+        endingKeyboardBlocker = null;
+    }
+    var finalScreen = document.getElementById("ending-screen");
+    finalScreen.classList.remove("hidden");
+    window.requestAnimationFrame(function() {
+        finalScreen.classList.add("visible");
     });
-    makeDraggable(appWindow);
-    focusWindow(appWindow);
 }
 
 // Escape text before placing it into generated HTML.
@@ -915,7 +1264,7 @@ function escapeHtml(value) {
 document.querySelectorAll(".desktop-icon").forEach(function(icon) {
     icon.addEventListener("dblclick", function() {
         var appName = icon.dataset.app;
-        if (appName && appName !== "final") {
+        if (appName) {
             openApplication(appName);
         }
     });
@@ -931,6 +1280,18 @@ document.querySelectorAll(".start-item").forEach(function(item) {
 // Log off and restart buttons
 var logOffButton = document.getElementById("log-off-button");
 var restartButton = document.getElementById("restart-button");
+var hintsButton = document.getElementById("hints-button");
+var journalButton = document.getElementById("journal-button");
+
+// Open the guidance window from the taskbar Help shortcut.
+hintsButton.addEventListener("click", function() {
+    openApplication("hints");
+});
+
+// Open the saved clue journal from the taskbar shortcut.
+journalButton.addEventListener("click", function() {
+    openApplication("journal");
+});
 
 // Return to the login screen without clearing saved progress.
 logOffButton.addEventListener("click", function() {
@@ -943,10 +1304,13 @@ logOffButton.addEventListener("click", function() {
 
 // Clear saved progress and reload the game after confirmation.
 restartButton.addEventListener("click", function() {
+    if (endingSequenceStarted) {
+        return;
+    }
     if (!window.confirm("Clear saved progress and restart AFTER THE LOGIN?")) {
         return;
     }
     localStorage.removeItem(STORAGE_KEY);
-    progress = { clues: [], restored: [], loggedIn: false };
+    progress = { clues: [], restored: [], loggedIn: false, deletedClueFile: "" };
     window.location.reload();
 });

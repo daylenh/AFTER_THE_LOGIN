@@ -799,26 +799,24 @@ body {
 /* Computer Image */
 .computer-wrapper {
     position: relative;
-    width: 90%;
-    max-width: 1000px;
+    width: min(90vw, 1000px, calc((100dvh - 120px) * 1.5));
+    aspect-ratio: 3 / 2;
     line-height: 0;
 }
 
 .computer-image {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 85vh;
-    object-fit: contain;
+    height: 100%;
 }
 
 /* Clickable Power button */
 .power-button {
     position: absolute;
-    left: 69.8%;
-    bottom: 29.4%;
+    left: 68.75%;
+    top: 59.75%;
     transform: translate(-50%, -50%);
-    width: 3.2%;
+    width: 2.7%;
     min-width: 18px;
     max-width: 30px;
     aspect-ratio: 1;
@@ -1313,6 +1311,167 @@ body {
     color: #174ca5;
 }
 
+.ending-notepad-window {
+    height: min(520px, calc(100dvh - 90px));
+}
+
+.ending-notepad-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.ending-notepad-menu {
+    min-height: 24px;
+    padding: 4px 8px;
+    color: #222;
+    background: #ece9d8;
+    border-bottom: 1px solid #c5c2b5;
+    font: 12px Tahoma, Arial, sans-serif;
+}
+
+.ending-notepad-text {
+    flex: 1;
+    min-height: 0;
+    padding: 14px;
+    overflow: auto;
+    color: #111;
+    background: #fff;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 13px/1.55 "Courier New", monospace;
+}
+
+.ending-cursor,
+.ending-chat-cursor {
+    animation: endingCursorBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes endingCursorBlink {
+    to { visibility: hidden; }
+}
+
+.ending-notepad-status {
+    min-height: 21px;
+    padding: 3px 8px;
+    color: #555;
+    background: #ece9d8;
+    border-top: 1px solid #c5c2b5;
+    font: 11px Tahoma, Arial, sans-serif;
+}
+
+.desktop.ending-sequence-active .desktop-icons,
+.desktop.ending-sequence-active .desktop-icons *,
+.desktop.ending-sequence-active .taskbar,
+.desktop.ending-sequence-active .taskbar *,
+.desktop.ending-sequence-active .start-menu,
+.desktop.ending-sequence-active .start-menu *,
+.desktop.ending-sequence-active #window-container,
+.desktop.ending-sequence-active #window-container *,
+.desktop.ending-sequence-active .desktop-sticky-note {
+    pointer-events: none !important;
+}
+
+.desktop.ending-sequence-active {
+    cursor: default;
+}
+
+.ending-flicker {
+    animation: endingFlicker 0.55s steps(2, end) 2;
+}
+
+@keyframes endingFlicker {
+    0%, 100% { filter: none; }
+    35% { filter: brightness(0.9); }
+    70% { filter: contrast(1.08) brightness(0.96); }
+}
+
+.ending-toast {
+    position: absolute;
+    right: 12px;
+    bottom: 48px;
+    z-index: 20;
+    width: min(310px, calc(100vw - 24px));
+    padding: 10px 12px;
+    color: #17233c;
+    background: linear-gradient(#f7faff, #dce8f8);
+    border: 1px solid #5479b7;
+    box-shadow: 1px 2px 7px rgba(0, 0, 0, 0.35);
+    font: 12px Tahoma, Arial, sans-serif;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.ending-toast strong,
+.ending-toast span {
+    display: block;
+}
+
+.ending-toast strong {
+    margin: -10px -12px 8px;
+    padding: 5px 8px;
+    color: white;
+    background: linear-gradient(#3985e5, #1454b8);
+}
+
+.ending-toast span {
+    margin-bottom: 4px;
+    font-weight: bold;
+}
+
+.ending-toast p {
+    line-height: 1.4;
+}
+
+.ending-toast-hide {
+    opacity: 0;
+}
+
+.desktop.ending-fade-out {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2.8s ease;
+}
+
+.ending-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #e8e8e8;
+    background: #000;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 2.5s ease;
+}
+
+.ending-screen.visible {
+    opacity: 1;
+}
+
+.ending-screen-content h1 {
+    margin-bottom: 22px;
+    color: #f0f0f0;
+    font: 500 clamp(20px, 4vw, 30px) "Courier New", monospace;
+    letter-spacing: 0.18em;
+}
+
+.ending-screen-content p {
+    margin-bottom: 34px;
+    color: #aaa;
+    font: 14px/1.6 "Courier New", monospace;
+}
+
+.ending-screen-content span {
+    color: #777;
+    font: 12px "Courier New", monospace;
+    letter-spacing: 0.28em;
+}
+
 .glitch-notice {
     animation: glitchFlash 0.8s steps(2) 3;
 }
@@ -1336,4 +1495,248 @@ body {
 
 .app-window {
     min-height: 220px;
+}
+
+/* Desktop reminder note, placed clear of the icon column. */
+.desktop-sticky-note {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    z-index: 1;
+    width: 205px;
+    padding: 14px 14px 12px;
+    color: #393522;
+    background: #fff3a7;
+    border: 1px solid #d6c568;
+    box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.22);
+    transform: rotate(1deg);
+    font-family: "Comic Sans MS", "Trebuchet MS", sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+.desktop-sticky-note strong {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.desktop-sticky-note p {
+    margin: 3px 0;
+}
+
+.desktop-sticky-note span {
+    display: block;
+    margin-top: 6px;
+    text-align: right;
+}
+
+/* Small XP-style taskbar shortcuts for help and the clue journal. */
+.taskbar-guidance {
+    display: flex;
+    gap: 4px;
+    padding: 0 5px;
+}
+
+.taskbar-guidance button {
+    min-width: 52px;
+    height: 29px;
+    padding: 0 7px;
+    color: white;
+    background: linear-gradient(#477ddc, #2453af);
+    border: 1px solid #183e91;
+    border-radius: 3px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.taskbar-guidance button:hover {
+    background: linear-gradient(#5d91e9, #3163bd);
+}
+
+.taskbar-guidance-short {
+    display: none;
+}
+
+.guidance-menu-item {
+    display: block;
+    width: 100%;
+    padding: 10px 7px;
+    color: #333;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.guidance-menu-item:hover {
+    background: #dce9fa;
+}
+
+/* XP notification shown briefly after a new clue is recorded. */
+.clue-notification {
+    position: absolute;
+    right: 14px;
+    bottom: 52px;
+    z-index: 2000;
+    width: calc(100% - 28px);
+    max-width: 310px;
+    padding: 12px 15px;
+    color: #222;
+    background: #fffef4;
+    border: 1px solid #7d9bc4;
+    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.35);
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+/* Help window and journal keep the classic desktop document look. */
+.guidance-window-content {
+    overflow: auto;
+}
+
+.guidance-window-content .xp-toolbar {
+    justify-content: space-between;
+}
+
+.guidance-window-content .xp-toolbar span {
+    color: #555;
+    font-size: 11px;
+}
+
+.guidance-paper,
+.journal-paper {
+    min-height: 220px;
+    padding: 20px;
+    background: #fffef4;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 13px;
+}
+
+.guidance-paper h2 {
+    margin-bottom: 16px;
+    color: #174ca5;
+    font-size: 17px;
+}
+
+.hint-from-alex {
+    padding: 14px;
+    background: #fff8cc;
+    border: 1px solid #ded08b;
+    line-height: 1.6;
+}
+
+.guidance-signoff {
+    margin: 8px 0 16px;
+    color: #555;
+    text-align: right;
+}
+
+.guidance-journal-button {
+    min-height: 27px;
+    padding: 4px 10px;
+    color: #222;
+    background: #ece9d8;
+    border: 1px solid #88877c;
+    cursor: pointer;
+}
+
+.guidance-journal-button:hover,
+.journal-revisit:hover {
+    border-color: #316ac5;
+    background: #e4efff;
+}
+
+.journal-intro {
+    margin-bottom: 12px;
+    color: #444;
+}
+
+.journal-list {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.journal-entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 5px;
+    border-top: 1px solid #d3d0c4;
+}
+
+.journal-entry div {
+    min-width: 0;
+}
+
+.journal-entry strong,
+.journal-entry span {
+    display: block;
+}
+
+.journal-entry strong {
+    color: #174ca5;
+}
+
+.journal-entry span {
+    margin-top: 3px;
+    color: #666;
+    font-size: 11px;
+}
+
+.journal-revisit {
+    flex: 0 0 auto;
+    min-height: 25px;
+    padding: 3px 8px;
+    background: #ece9d8;
+    border: 1px solid #88877c;
+    cursor: pointer;
+}
+
+.journal-empty {
+    padding: 15px 4px;
+    color: #666;
+    font-style: italic;
+}
+
+@media (max-width: 600px) {
+    .desktop-sticky-note {
+        top: 10px;
+        right: 8px;
+        width: 155px;
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .desktop-sticky-note strong {
+        font-size: 12px;
+    }
+
+    .taskbar-guidance {
+        gap: 2px;
+        padding: 0 3px;
+    }
+
+    .taskbar-guidance button {
+        min-width: 29px;
+        width: 29px;
+        padding: 0;
+    }
+
+    .taskbar-guidance-wide {
+        display: none;
+    }
+
+    .taskbar-guidance-short {
+        display: inline;
+    }
+
+    .guidance-paper,
+    .journal-paper {
+        padding: 12px;
+    }
 }

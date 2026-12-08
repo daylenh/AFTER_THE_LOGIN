@@ -13,8 +13,8 @@
 
         <div class="computer-wrapper">
             <img
-                src="assets/images/computer.png"
-                alt="Old desktop computer"
+                src="assets/images/computer.svg"
+                alt="Vector illustration of an old desktop computer"
                 class="computer-image"
             >
             <button
@@ -138,8 +138,16 @@
                 <span>Recycle Bin</span>
             </div>
         </div>
+        <aside class="desktop-sticky-note" aria-label="Alex's reminder note">
+            <strong>Alex's note</strong>
+            <p>Check my old files.</p>
+            <p>Look through old messages.</p>
+            <p>See what I can learn about the station.</p>
+            <span>- A.</span>
+        </aside>
         <!-- Application windows will appear here -->
         <div id="window-container"></div>
+        <div id="clue-notification" class="clue-notification hidden" role="status" aria-live="polite"></div>
         <!-- Start Menu -->
         <div id="start-menu" class="start-menu hidden">
             <div class="start-header">
@@ -166,7 +174,8 @@
                     <p>Control Panel</p>
                     <p>My Pictures</p>
                     <p>My Music</p>
-                    <p>Help and Support</p>
+                    <button class="start-item guidance-menu-item" type="button" data-app="hints">Help and Support</button>
+                    <button class="start-item guidance-menu-item" type="button" data-app="journal">Clue Journal</button>
                 </div>
             </div>
             <div class="start-footer">
@@ -181,6 +190,14 @@
             </button>
             <div class="taskbar-divider"></div>
             <div id="taskbar-apps" class="taskbar-apps"></div>
+            <div class="taskbar-guidance">
+                <button id="hints-button" type="button" title="Hints and Help" aria-label="Hints and Help">
+                    <span class="taskbar-guidance-wide">? Help</span><span class="taskbar-guidance-short">?</span>
+                </button>
+                <button id="journal-button" type="button" title="Clue Journal" aria-label="Clue Journal">
+                    <span class="taskbar-guidance-wide">Clues</span><span class="taskbar-guidance-short">J</span>
+                </button>
+            </div>
             <div class="system-tray">
                 <span>🔊</span>
                 <span>🌐</span>
@@ -188,6 +205,13 @@
             </div>
         </div>
         </main>
+    <main id="ending-screen" class="ending-screen hidden" aria-live="polite">
+        <div class="ending-screen-content">
+            <h1>AFTER THE LOGIN</h1>
+            <p>Some things should stay forgotten.</p>
+            <span>END</span>
+        </div>
+    </main>
     <script src="js/main.js"></script>
 </body>
 </html>

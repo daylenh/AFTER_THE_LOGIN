@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">Old desktop computer on a wooden table</title>
+  <desc id="description">A beige CRT monitor with a blank dark screen and matching computer tower, sitting on a plain wooden table.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#111519"/>
+      <stop offset="1" stop-color="#25282a"/>
+    </linearGradient>
+    <linearGradient id="plastic" x1="0" x2=".85" y1="0" y2="1">
+      <stop offset="0" stop-color="#f2eee3"/>
+      <stop offset=".48" stop-color="#d5d0c3"/>
+      <stop offset="1" stop-color="#a9a69d"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" x2=".2" y1="0" y2="1">
+      <stop offset="0" stop-color="#121a20"/>
+      <stop offset=".55" stop-color="#20282d"/>
+      <stop offset="1" stop-color="#11171b"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#936b46"/>
+      <stop offset=".28" stop-color="#765239"/>
+      <stop offset="1" stop-color="#4f3829"/>
+    </linearGradient>
+    <linearGradient id="wood-front" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#67482f"/>
+      <stop offset="1" stop-color="#3d2c22"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".75">
+      <stop offset=".45" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".42"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#background)"/>
+
+  <!-- Plain wooden table and legs. -->
+  <path d="M92 590h1016v78H92z" fill="url(#wood)" stroke="#382a20" stroke-width="7"/>
+  <path d="M102 604h996M102 621h996M102 650h996" fill="none" stroke="#d1a273" stroke-opacity=".15" stroke-width="5"/>
+  <path d="M102 668h996v22H102z" fill="url(#wood-front)" stroke="#382a20" stroke-width="5"/>
+  <path d="M155 690h67v89h-67zM978 690h67v89h-67z" fill="url(#wood-front)" stroke="#382a20" stroke-width="5"/>
+  <path d="M145 780h88m735 0h88" stroke="#171717" stroke-width="10"/>
+
+  <!-- Matching beige computer tower resting on the table. -->
+  <path d="M910 286h198v304H910z" fill="url(#plastic)" stroke="#77746d" stroke-width="7"/>
+  <path d="M927 304h164v269H927z" fill="#c6c2b8" stroke="#ebe7dc" stroke-width="4"/>
+  <path d="M945 334h113v20H945z" fill="#77766f"/>
+  <path d="M951 339h101v9H951z" fill="#292c2c"/>
+  <rect x="944" y="376" width="116" height="38" rx="3" fill="#aaa79e" stroke="#76746d" stroke-width="4"/>
+  <path d="M956 386h92v8H956z" fill="#4a4b49"/>
+  <circle cx="1070" cy="331" r="9" fill="#88a94d" stroke="#526a36" stroke-width="3"/>
+  <circle cx="1070" cy="365" r="6" fill="#a8362f"/>
+  <path d="M950 443v112m15-112v112m15-112v112m15-112v112m15-112v112m15-112v112" stroke="#88867f" stroke-width="4"/>
+  <path d="M947 451h99M947 472h99M947 493h99M947 514h99M947 535h99" stroke="#eeeae1" stroke-width="2" opacity=".7"/>
+  <path d="M926 580h164" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+
+  <!-- CRT monitor with a thick curved-glass bezel and empty screen. -->
+  <path d="M243 83q0-26 31-26h550q34 0 34 33v409q0 36-36 36H276q-33 0-33-36z" fill="#080a0b" opacity=".5" transform="translate(8 10)"/>
+  <path d="M235 74q0-26 31-26h550q34 0 34 33v409q0 36-36 36H268q-33 0-33-36z" fill="url(#plastic)" stroke="#77746d" stroke-width="7"/>
+  <path d="M263 94q0-14 19-14h518q19 0 19 18v320H263z" fill="#aaa79f"/>
+  <path d="M285 116q0-20 22-20h468q22 0 22 22v298H285z" fill="#343a3b" stroke="#77736b" stroke-width="6"/>
+  <path d="M301 137q0-5 7-5h466q7 0 7 7v259q0 8-8 8H309q-8 0-8-8z" fill="url(#screen)" stroke="#121719" stroke-width="4"/>
+  <path d="M320 148h420q22 0 29 18l-211 226H321q-12 0-12-13V162q0-14 11-14z" fill="#fff" opacity=".045"/>
+  <path d="M292 414h482" stroke="#f7f4eb" stroke-opacity=".56" stroke-width="4"/>
+  <path d="M271 428h116" stroke="#a8a49a" stroke-width="3"/>
+  <circle cx="825" cy="478" r="17" fill="#8e8b83" stroke="#6d6a63" stroke-width="3"/>
+  <circle cx="825" cy="478" r="11" fill="#cbc8be" stroke="#f5f2e9" stroke-width="2"/>
+  <path d="M785 505h74" stroke="#aaa69b" stroke-width="2"/>
+  <text x="787" y="519" fill="#706d65" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">POWER</text>
+
+  <!-- Monitor stand connects the screen to the table. -->
+  <path d="M510 526h110l24 58H486z" fill="#c4c0b5" stroke="#77746d" stroke-width="4"/>
+  <path d="M455 573h220l32 21H423z" fill="url(#plastic)" stroke="#77746d" stroke-width="4"/>
+  <path d="M458 578h215" stroke="#fff" stroke-opacity=".65" stroke-width="3"/>
+
+  <rect width="1200" height="800" fill="url(#vignette)"/>
+</svg>

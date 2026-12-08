@@ -51,14 +51,20 @@ Build fictional websites and hidden links.
 Unlock content as the player discovers evidence.
 
 
+[X] Add player guidance
+
+Add Alex's Read Me First file and desktop reminder, progress-aware hints, a clue journal, and notifications for new clues.
+
 [ ] Build surreal environments
 
 Create the Memory Room, Forgotten Website, and Corrupted System.
 
 
-[ ] Add the final investigation and ending
+[X] Add the final investigation and ending
 
 Connect the clues and reveal the unresolved disappearance.
+Opening AFTER_THE_LOGIN.txt now plays Alex's final message, then triggers the
+Unknown Contact Messenger exchange and a fade to the closing title card.
 
 
 [ ] Polish and publish

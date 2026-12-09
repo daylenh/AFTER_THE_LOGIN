@@ -703,8 +703,8 @@ function openDocument(appWindow, entry) {
                 '<strong>IMG_1014.jpg</strong>' +
             '</div>' +
             '<div class="photo-viewer">' +
-                '<img src="assets/images/IMG_1014.jpg" alt="Alex and Jamie outside the abandoned train station">' +
-                '<p class="photo-caption">October 14, 2005 - Alex and Jamie outside the old train station</p>' +
+                '<img src="assets/images/IMG_1014.jpg" alt="The abandoned train station">' +
+                '<p class="photo-caption">October 14, 2005 - The old train station</p>' +
             '</div>';
         // Return from the photo viewer to the current folder.
         content.querySelector(".photo-back").addEventListener("click", function() {
@@ -718,7 +718,7 @@ function openDocument(appWindow, entry) {
                 '<strong>IMG_1014_backup.jpg</strong>' +
             '</div>' +
             '<div class="photo-viewer">' +
-                '<img src="assets/images/IMG_1014.jpg" alt="Restored backup of Alex and Jamie outside the abandoned train station">' +
+                '<img src="assets/images/IMG_1014.jpg" alt="The abandoned train station">' +
                 '<p class="photo-caption">Restored backup - the image data may have changed.</p>' +
             '</div>';
         // Return from the restored photo preview to My Documents.
